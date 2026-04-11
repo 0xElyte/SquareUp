@@ -7,11 +7,11 @@ const SquareUpTreasuryABI = SquareUpTreasuryABIJson as Abi;
 
 export const CONTRACTS = {
   core: {
-    address: "0x25C632DdA7C2C22e8BdbAc6226e084b118EB6dbb" as `0x${string}`,
+    address: "0x967075480b82597f708EbFfc08d8898B6Df5bB81" as `0x${string}`,
     abi: SquareUpCoreABI,
   },
   treasury: {
-    address: "0xfdE3Ac8291bc71EA25ebE391126c3d1D9C8DA957" as `0x${string}`,
+    address: "0x55b7A2b167027A8662e03059aa204a433c30F5B6" as `0x${string}`,
     abi: SquareUpTreasuryABI,
   },
 } as const;
