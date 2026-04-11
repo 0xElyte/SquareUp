@@ -15,7 +15,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "SquareUp",
-  description: "1v1 onchain wagering duel on Sepolia",
+  description: "1v1 onchain wagering duel on Monad Testnet",
 };
 
 export default function RootLayout({

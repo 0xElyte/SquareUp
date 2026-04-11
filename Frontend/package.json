@@ -24,6 +24,9 @@
     "wagmi": "^3.6.1",
     "zustand": "^5.0.12"
   },
+  "engines": {
+    "node": ">=20"
+  },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
     "@types/canvas-confetti": "^1.9.0",

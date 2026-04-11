@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { formatEther } from "viem";
 import { useAccount } from "wagmi";
 import { useAllMatches, type MatchRow } from "@/hooks/useAllMatches";
-import { useJoinMatch } from "@/hooks/useMatchWrites";
+import { useJoinMatch, useCreateMatch } from "@/hooks/useMatchWrites";
 import { MatchState } from "@/lib/contracts";
 import { Header } from "@/components/Header";
 
@@ -123,6 +123,129 @@ const STATE_LABEL: Record<MatchState, { label: string; color: string }> = {
   [MatchState.Complete]:  { label: "Complete",   color: "#88ff88" },
   [MatchState.Cancelled]: { label: "Cancelled",  color: "#666" },
 };
+
+// ─── CreateMatchForm ──────────────────────────────────────────────────────
+function CreateMatchForm() {
+  const { address } = useAccount();
+  const { createMatch, isPending, isConfirming } = useCreateMatch();
+  const [stake, setStake] = useState("");
+  const busy = isPending || isConfirming;
+  const disabled = !address || busy || !stake || isNaN(Number(stake)) || Number(stake) <= 0;
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (disabled) return;
+    await createMatch(stake);
+    setStake("");
+  }
+
+  return (
+    <form
+      onSubmit={handleSubmit}
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: "0.75rem",
+        width: "min(900px, 90vw)",
+        marginBottom: "1.25rem",
+        animation: "fade-in 0.5s ease forwards",
+        animationDelay: "0.1s",
+        opacity: 0,
+      }}
+    >
+      <div style={{ position: "relative", flex: 1 }}>
+        <span
+          style={{
+            position: "absolute",
+            left: "0.9rem",
+            top: "50%",
+            transform: "translateY(-50%)",
+            color: "#9988cc",
+            fontSize: "0.75rem",
+            letterSpacing: "0.06em",
+            pointerEvents: "none",
+            userSelect: "none",
+          }}
+        >
+          Stake (MON)
+        </span>
+        <input
+          type="number"
+          min="0"
+          step="any"
+          placeholder="0.01"
+          value={stake}
+          onChange={(e) => setStake(e.target.value)}
+          disabled={!address || busy}
+          style={{
+            width: "100%",
+            boxSizing: "border-box",
+            paddingLeft: "7.2rem",
+            paddingRight: "1rem",
+            paddingTop: "0.6rem",
+            paddingBottom: "0.6rem",
+            fontSize: "0.9rem",
+            fontFamily: "monospace",
+            color: "#e8e0ff",
+            background: "rgba(10,1,32,0.75)",
+            border: "1.5px solid rgba(200,150,255,0.3)",
+            borderRadius: "0.5rem",
+            outline: "none",
+            backdropFilter: "blur(8px)",
+            transition: "border-color 0.15s, box-shadow 0.15s",
+          }}
+          onFocus={(e) => {
+            e.currentTarget.style.borderColor = "#a855f7";
+            e.currentTarget.style.boxShadow = "0 0 10px rgba(168,85,247,0.35)";
+          }}
+          onBlur={(e) => {
+            e.currentTarget.style.borderColor = "rgba(200,150,255,0.3)";
+            e.currentTarget.style.boxShadow = "none";
+          }}
+        />
+      </div>
+      <button
+        type="submit"
+        disabled={disabled}
+        style={{
+          flexShrink: 0,
+          padding: "0.6rem 1.5rem",
+          fontSize: "0.8rem",
+          letterSpacing: "0.12em",
+          fontFamily: "inherit",
+          fontWeight: "bold",
+          cursor: disabled ? "not-allowed" : "pointer",
+          opacity: disabled ? 0.45 : 1,
+          color: disabled ? "#888" : "#f0e6ff",
+          background: disabled
+            ? "linear-gradient(135deg, #1c1c1c, #111)"
+            : "linear-gradient(135deg, #6b21a8, #3b0764)",
+          border: `1.5px solid ${disabled ? "#444" : "#a855f7"}`,
+          borderRadius: "0.5rem",
+          boxShadow: disabled ? "none" : "0 0 12px rgba(168,85,247,0.45)",
+          transition: "box-shadow 0.15s, border-color 0.15s, transform 0.08s",
+          whiteSpace: "nowrap",
+        }}
+        onMouseEnter={(e) => {
+          if (!disabled) {
+            e.currentTarget.style.boxShadow = "0 0 20px rgba(168,85,247,0.7)";
+            e.currentTarget.style.borderColor = "#c084fc";
+          }
+        }}
+        onMouseLeave={(e) => {
+          if (!disabled) {
+            e.currentTarget.style.boxShadow = "0 0 12px rgba(168,85,247,0.45)";
+            e.currentTarget.style.borderColor = "#a855f7";
+          }
+        }}
+        onMouseDown={(e) => { e.currentTarget.style.transform = "scale(0.96)"; }}
+        onMouseUp={(e) => { e.currentTarget.style.transform = "scale(1)"; }}
+      >
+        {busy ? "…" : "+ CREATE MATCH"}
+      </button>
+    </form>
+  );
+}
 
 // ─── MatchesTable ─────────────────────────────────────────────────────────
 function MatchesTable({ matches, isLoading, address }: { matches: MatchRow[]; isLoading: boolean; address?: string }) {
@@ -426,6 +549,9 @@ export default function Home() {
             Live from contract · auto-updates on new match events
           </p>
         </div>
+
+        {/* Create match form */}
+        <CreateMatchForm />
 
         {/* Table card */}
         <div
